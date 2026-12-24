@@ -118,6 +118,29 @@ var search = new ItemSearch { NDC = "69315%", GCN = "8209" };
 var items = await search.ProcessAsync(httpClientFactory, options);
 ```
 
+### Look up a receipt and add its tracking number
+
+```csharp
+using PioneerRxAPI.Methods.Sales;
+using PioneerRxAPI.Methods.Shipments;
+
+var sales = await new SaleTransactionSearch { ReceiptBarcode = "S0000444073" }.ProcessAsync(httpClientFactory, options);
+Guid saleId = sales.Data[0].SaleTransactionID;
+
+var shipTo = await new SaleTransactionAddressGet { SaleTransactionID = saleId }.ProcessAsync(httpClientFactory, options);
+Console.WriteLine(shipTo.Data.Address?.PatientAddress);
+
+var added = await new ShipmentAdd
+{
+    SaleTransactionID = saleId,
+    ShipmentID = Guid.NewGuid(),   // optional; reuse it on a retry so the shipment can't be added twice
+    ShipperName = "UPS",
+    TrackingNumber = "1Z..."
+}.ProcessAsync(httpClientFactory, options);
+```
+
+`ShipmentAdd` and `ShipmentUpdate` write to your PioneerRx data. Use `TestAsync` while you're developing.
+
 ### Validate, sample and test
 
 ```csharp
@@ -143,13 +166,19 @@ var test = await search.TestAsync(httpClientFactory, options);        // test da
 | Prescriptions | `GetRx` | `List<Rx>` |
 | Prescriptions | `GetRxTransaction` | `JObject` (raw result sets; no documented shape yet) |
 | Prescriptions | `RxTransactionIDSearch` | `List<RxTransactionIdResult>` |
+| Sales | `SaleTransactionSearch` | `List<SaleTransactionSearchResult>` |
+| Sales | `SaleTransactionAddressGet` | `SaleTransactionAddressDetail` (address, line items) |
+| Shipments | `ShipmentGet` | `List<Shipment>` |
+| Shipments | `ShipmentAdd` | `Guid?` (the ShipmentID) |
+| Shipments | `ShipmentUpdate` | `bool` |
 
 ## Notes
 
 - Errors come back as `400` or `401` with a short message such as `Invalid Method` or `FacilityID is a required parameter`. It lands in `result.Message`.
 - PioneerRx returns flags as `0`/`1`, so the models keep them as `int`.
 - A few PioneerRx field names are misspelled in the API (`defualtDirections`, `recommendedDaysSuuply`). The models map them to correctly spelled properties.
-- PioneerRx update methods clear any field you don't pass. This library is read-only today; if update methods are added, read the record first and send it back whole.
+- PioneerRx update methods clear any field you don't pass. Read the record first and send it back whole.
+- `ShipmentUpdate` with `ManualEntry = 1` deletes every other shipment on the same receipt. It defaults to `0`; keep it there for sales with more than one box.
 
 ## License
 

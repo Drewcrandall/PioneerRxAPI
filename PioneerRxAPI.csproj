@@ -8,9 +8,9 @@
 
   <PropertyGroup>
     <PackageId>PioneerRxAPI</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Drew Crandall</Authors>
-    <Description>A C# client library for the PioneerRx Enterprise API. Handles request signing, typed models for facilities, items and prescriptions, and the process, test, validate and sample endpoints.</Description>
+    <Description>A C# client library for the PioneerRx Enterprise API. Handles request signing, typed models for facilities, items, prescriptions, sales and shipments, and the process, test, validate and sample endpoints.</Description>
     <PackageTags>pioneerrx;pharmacy;api-client</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

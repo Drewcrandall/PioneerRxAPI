@@ -116,6 +116,16 @@ namespace PioneerRxAPI.Methods
             if (value.HasValue) parameters.Add(new Parameter(name, value.Value.ToString(CultureInfo.InvariantCulture)));
         }
 
+        protected static void Add(List<Parameter> parameters, string name, DateOnly? value)
+        {
+            if (value.HasValue) parameters.Add(new Parameter(name, value.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+        }
+
+        protected static void Add(List<Parameter> parameters, string name, DateTime? value)
+        {
+            if (value.HasValue) parameters.Add(new Parameter(name, value.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)));
+        }
+
         /// <summary>Reads one named result set; a missing set comes back as an empty list.</summary>
         protected static List<TItem> Set<TItem>(JObject results, string name)
             => results[name]?.ToObject<List<TItem>>() ?? [];
